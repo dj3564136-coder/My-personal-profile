@@ -397,7 +397,7 @@ console.log("Personal Website Loaded!");
 
 </script>
 
-
+    
 <script>
 (function () {
 const $ = id => document.getElementById("mf-" + id);
@@ -434,8 +434,8 @@ function beep(f = 440, d = 0.14) {
 }
 
 function menu() {
-  $("levels").innerHTML = LV.map((l, i) =>
-    `<button class="lv" data-i="${i}" ${i >= save.unlocked ? "disabled" : ""}><span class="n">${i + 1}</span><span class="nm">${NAMES[l.t]}</span><span class="st">${starsHTML(save.stars[i] || 0)}</span></button>`).join("");
+  $("levels").innerHTML = LV.map((lv, i) =>
+    `<button class="lv" data-i="${i}" ${i >= save.unlocked ? "disabled" : ""}><span class="n">${i + 1}</span><span class="nm">${NAMES[lv.t]}</span><span class="st">${starsHTML(save.stars[i] || 0)}</span></button>`).join("");
   $("game").hidden = true; $("win").hidden = true; $("menu").hidden = false;
   clearInterval(timer);
 }
@@ -447,12 +447,12 @@ $("next").onclick = () => cur >= LV.length - 1 ? menu() : start(cur + 1);
 
 function start(i) {
   cur = i; moves = 0; done = false; ver++; elapsed = 0; t0 = performance.now();
-  const l = LV[i], st = $("stage");
+  const lv = LV[i], st = $("stage");
   $("mv").textContent = 0; $("tm").textContent = "0:00";
-  $("lname").textContent = `Level ${i + 1} · ${NAMES[l.t]}`; $("lrule").textContent = RULES[l.t];
+  $("lname").textContent = `Level ${i + 1} · ${NAMES[lv.t]}`; $("lrule").textContent = RULES[lv.t];
   $("win").hidden = true; $("menu").hidden = true; $("game").hidden = false;
   st.innerHTML = ""; st.classList.remove("in"); void st.offsetWidth; st.classList.add("in");
-  BUILD[l.t](l, st);
+  BUILD[lv.t](lv, st);
   clearInterval(timer);
   timer = setInterval(() => { if (!done) { elapsed = (performance.now() - t0) / 1000; $("tm").textContent = fmt(elapsed); } }, 250);
 }
@@ -472,8 +472,8 @@ function finish(s) {
 }
 
 const BUILD = {
-  lights(l, st) {
-    const n = l.n, N = n * n, g = Array(N).fill(0);
+  lights(cfg, st) {
+    const n = cfg.n, N = n * n, g = Array(N).fill(0);
     const tog = c => {
       const r = Math.floor(c / n), x = c % n;
       for (const [dr, dc] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -481,23 +481,23 @@ const BUILD = {
         if (rr >= 0 && rr < n && cc >= 0 && cc < n) g[rr * n + cc] ^= 1;
       }
     };
-    [...Array(N).keys()].sort(() => Math.random() - 0.5).slice(0, l.k).forEach(tog);
-    if (g.every(v => !v)) return BUILD.lights(l, st);
+    [...Array(N).keys()].sort(() => Math.random() - 0.5).slice(0, cfg.k).forEach(tog);
+    if (g.every(v => !v)) return BUILD.lights(cfg, st);
     const grid = document.createElement("div"); grid.className = "grid"; grid.style.setProperty("--n", n);
     const cells = g.map((_, c) => {
       const b = document.createElement("button"); b.className = "cell"; b.setAttribute("aria-label", `Light ${c + 1}`);
-      b.onclick = () => { if (done) return; tog(c); sync(); addMove(); beep(300 + moves * 6, .08); if (g.every(v => !v)) finish(starsFor(moves, l.k, 1.3, 2)); };
+      b.onclick = () => { if (done) return; tog(c); sync(); addMove(); beep(300 + moves * 6, .08); if (g.every(v => !v)) finish(starsFor(moves, cfg.k, 1.3, 2)); };
       grid.appendChild(b); return b;
     });
     const sync = () => cells.forEach((b, i) => b.classList.toggle("on", !!g[i]));
     sync(); st.appendChild(grid);
   },
 
-  slide(l, st) {
-    const n = l.n, N = n * n, b = [...Array(N).keys()].map(i => (i + 1) % N);
+  slide(cfg, st) {
+    const n = cfg.n, N = n * n, b = [...Array(N).keys()].map(i => (i + 1) % N);
     const nbrs = p => { const r = Math.floor(p / n), c = p % n, o = []; if (r > 0) o.push(p - n); if (r < n - 1) o.push(p + n); if (c > 0) o.push(p - 1); if (c < n - 1) o.push(p + 1); return o; };
     let blank = N - 1, prev = -1;
-    for (let i = 0; i < l.k; i++) {
+    for (let i = 0; i < cfg.k; i++) {
       const opts = nbrs(blank).filter(x => x !== prev), p = opts[rand(opts.length)];
       b[blank] = b[p]; b[p] = 0; prev = blank; blank = p;
     }
@@ -510,7 +510,7 @@ const BUILD = {
         const p = b.indexOf(v), z = b.indexOf(0);
         if (!nbrs(p).includes(z)) { t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake"); return; }
         b[z] = v; b[p] = 0; place(); addMove(); beep(380, .06);
-        if (b.every((x, i) => x === (i + 1) % N)) finish(starsFor(moves, l.k * 0.7, 1.5, 3));
+        if (b.every((x, i) => x === (i + 1) % N)) finish(starsFor(moves, cfg.k * 0.7, 1.5, 3));
       };
       board.appendChild(t); tiles[v] = t;
     }
@@ -518,8 +518,8 @@ const BUILD = {
     place(); st.appendChild(board);
   },
 
-  hanoi(l, st) {
-    const n = l.n, pegs = [[], [], []], COL = ["#4cc9ff", "#7b9cff", "#c77dff", "#ff5fa2", "#ffd166"];
+  hanoi(cfg, st) {
+    const n = cfg.n, pegs = [[], [], []], COL = ["#4cc9ff", "#7b9cff", "#c77dff", "#ff5fa2", "#ffd166"];
     for (let s = n; s >= 1; s--) pegs[0].push(s);
     let sel = -1;
     const h = document.createElement("div"); h.className = "hanoi"; h.style.height = n * 30 + 100 + "px";
@@ -554,8 +554,8 @@ const BUILD = {
     layout(); st.appendChild(h);
   },
 
-  memory(l, st) {
-    const P = l.pads, my = ver, seq = Array.from({ length: l.len }, () => rand(P));
+  memory(cfg, st) {
+    const P = cfg.pads, my = ver, seq = Array.from({ length: cfg.len }, () => rand(P));
     let round = 1, pos = 0, input = false, errors = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     const status = document.createElement("div"); status.className = "status";
@@ -567,17 +567,17 @@ const BUILD = {
     st.append(status, pads);
     const flash = async (i, ms = 420) => { els[i].classList.add("lit"); beep(262 + i * 55, ms / 1000); await sleep(ms); els[i].classList.remove("lit"); };
     const play = async () => {
-      input = false; status.textContent = `Round ${round} of ${l.len} · watch`; await sleep(700);
+      input = false; status.textContent = `Round ${round} of ${cfg.len} · watch`; await sleep(700);
       for (let i = 0; i < round; i++) { if (my !== ver) return; await flash(seq[i], Math.max(260, 460 - round * 18)); await sleep(150); }
       if (my !== ver) return;
-      pos = 0; input = true; status.textContent = `Round ${round} of ${l.len} · your turn`;
+      pos = 0; input = true; status.textContent = `Round ${round} of ${cfg.len} · your turn`;
     };
     const tap = i => {
       if (!input || done) return; addMove(); flash(i, 220);
       if (i === seq[pos]) {
         if (++pos === round) {
           input = false;
-          if (round === l.len) { status.textContent = "Perfect recall"; finish(errors === 0 ? 3 : errors <= 2 ? 2 : 1); return; }
+          if (round === cfg.len) { status.textContent = "Perfect recall"; finish(errors === 0 ? 3 : errors <= 2 ? 2 : 1); return; }
           round++; setTimeout(() => { if (my === ver) play(); }, 600);
         }
       } else {
