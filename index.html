@@ -577,4 +577,21 @@ const BUILD = {
       if (i === seq[pos]) {
         if (++pos === round) {
           input = false;
-          if (round === l.len) { status.textContent = "Perfect recall"; fini
+          if (round === l.len) { status.textContent = "Perfect recall"; finish(errors === 0 ? 3 : errors <= 2 ? 2 : 1); return; }
+          round++; setTimeout(() => { if (my === ver) play(); }, 600);
+        }
+      } else {
+        errors++; input = false; status.textContent = "Missed. Watch it again";
+        pads.classList.remove("shake"); void pads.offsetWidth; pads.classList.add("shake");
+        setTimeout(() => { if (my === ver) play(); }, 1000);
+      }
+    };
+    play();
+  }
+};
+
+menu();
+})();
+</script>
+</body>
+</html>
