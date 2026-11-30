@@ -80,7 +80,7 @@
     <h5>People Who Make Life More Fun</h5>
 
     <div class="image-overlay">
-  <img src="friends.jpg" class="profile-image" alt="My Family">
+  <img src="friends.jpeg" class="profile-image" alt="My Family">
   <img src="friends2.jpg" class="overlay-image" alt="Family overlay">
 </div>
     
@@ -154,12 +154,7 @@
   <h2>My Favorite Games</h2>
   <h5>Games I Enjoy Playing</h5>
 
-  <p>
-    Some of my favorite games are <abbr title="Zenless Zone Zero">ZZZ</abbr>,
-    because of the uniqueness of the game itself, the awesome story telling
-    and plot, it gets me hooked every time I move onto the next chapter.
-    I also enjoy Mobile Legends and Roblox in my free time.
-  </p>
+  
 
   <h3 style="margin-top:22px;">Play my puzzle game: Mindforge</h3>
 
@@ -575,4 +570,11 @@ const BUILD = {
       input = false; status.textContent = `Round ${round} of ${l.len} · watch`; await sleep(700);
       for (let i = 0; i < round; i++) { if (my !== ver) return; await flash(seq[i], Math.max(260, 460 - round * 18)); await sleep(150); }
       if (my !== ver) return;
-      pos = 0; input = true; status.textConten
+      pos = 0; input = true; status.textContent = `Round ${round} of ${l.len} · your turn`;
+    };
+    const tap = i => {
+      if (!input || done) return; addMove(); flash(i, 220);
+      if (i === seq[pos]) {
+        if (++pos === round) {
+          input = false;
+          if (round === l.len) { status.textContent = "Perfect recall"; fini
