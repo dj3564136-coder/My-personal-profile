@@ -8,6 +8,10 @@ p {
   text-align:justify;
 }
 
+#pc{
+  text-align:center;
+}
+
 :root {
   --bg: #171923;
   --card: #222634;
