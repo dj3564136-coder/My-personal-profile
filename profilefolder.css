@@ -4,6 +4,10 @@
   scroll-behavior: smooth;
 }
 
+p {
+  text-align:justify;
+}
+
 :root {
   --bg: #171923;
   --card: #222634;
